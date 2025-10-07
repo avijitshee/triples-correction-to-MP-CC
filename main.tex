@@ -1,0 +1,346 @@
+\documentclass[reprint,
+ amsmath,amssymb,
+ aps,
+superscriptaddress]{revtex4-2}
+\usepackage{bm, color}
+
+\usepackage[colorlinks = true,
+            allcolors = blue]{hyperref}
+\usepackage{placeins}
+\setlength{\parskip}{0pt}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{braket}
+\usepackage{xcolor}
+\usepackage{algpseudocode}
+
+
+\usepackage{graphicx}
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{natbib}
+
+
+\usepackage{color,soul}
+
+\newcommand{\bx}{\mathbf{x}}
+
+\def\BLUE#1{{\color{blue}{#1}}}
+\newcommand{\FF}[1]{{\color{cyan}{\bf FF}: #1}}
+
+
+
+\begin{document}
+
+\preprint{APS/123-QED}
+\title{Addressing triples excitation within a coupled cluster based static quantum embedding theory}
+
+
+\author{Avijit Shee}
+\affiliation{Department of Chemistry, University of California, Berkeley, USA}
+\author{Fabian M. Faulstich}
+\affiliation{Department of Mathematics, Rensselaer Polytechnic Institute, Troy, NY 12180, USA}
+\author{K. Birgitta Whaley}
+\affiliation{Department of Chemistry, University of California, Berkeley, USA}
+\affiliation{Berkeley Center for Quantum Information and Computation, Berkeley}
+\author{Lin Lin,}
+\affiliation{Department of Mathematics, University of California, Berkeley, CA 94720, USA}
+\affiliation{Applied Mathematics and Computational Research Division, Lawrence Berkeley National Laboratory, Berkeley, CA 94720, USA}
+%\affiliation{Challenge Institute of Quantum Computation, University of California, Berkeley, CA 94720, USA}
+\author{Martin Head-Gordon}
+\affiliation{Department of Chemistry, University of California, Berkeley, USA}
+
+
+
+
+%\author{K Birgitta Whaley }
+%\affiliation{Department of Chemistry, University of California, Berkeley, USA}
+%\affiliation{Berkeley Center for Quantum Information and Computation, Berkeley}
+
+
+
+\date{\today}
+\begin{abstract}
+We will explore two approximate triples corrections to the MP-CC method: a) one correction is iterative, inspired by the CCSDT-3 method; b) another one is perturbative, inspired by the CCSD(2) method. The key component of this development is the use of screened interaction derived from the similarity transformation of the bare Hamiltonian by $e^{T_1 + T_2}$.  
+
+
+\end{abstract}
+
+\maketitle
+
+\section{\label{Intro}Introduction}
+
+\begin{itemize}
+    \item The inclusion of triples correction on top of CCSD method is mandatory to achieve quantitative and also qualitative accuracy. CCSD(T) is a first step in that direction, which is a viable method both in terms of memory and compute cost.  
+
+    \item However, there are regimes where the (T) correction is often considered to be not sufficient. One prominent example is radical chemistry. Discuss why spin-recoupling is important and how some of the triples amplitude will contribute to strong correlation. Name some other examples.
+    
+    \item We have previously proposed an embedding theory where singles doubles truncation was used. In this work, we have two major motivations: one is how to include higher rank cluster amplitudes. More specifically we have tried to find the sufficient level of treatment of the fragment and that of the environment. This will also provide us a new method    
+\end{itemize}
+
+
+
+
+
+\section{Theory}
+
+In the MP-CC approach, we partition the total orbital space into two sets: the active fragment (F) orbitals and the environment (E) orbitals. The fragment orbitals describe the chemically relevant region that requires higher accuracy. The fragment orbitals span either only a few atoms, spatially localized bonds or a chemically relevant subspace of the full basis set of the calculation. The environment orbitals, on the other hand, will describe the remainder of the system. 
+
+A valid partition splits the occupied and virtual orbitals into environment and fragment subsets, such that
+\begin{equation}
+O = O_{\rm E} + O_{\rm F} 
+\quad {\rm and} \quad 
+V = V_{\rm E} + V_{\rm F}.
+\end{equation}
+
+Once a partition is made, there are also two classes of cluster operators: $T_{\rm F}$, and $T_{\rm E}$. Note that the $T_{\rm E}$ operators contain amplitudes that involve only environment orbitals, as well as mixed amplitudes that contain both fragment and environment orbitals. The latter describes correlations between electrons in fragment and environment occupied levels, or between two occupied fragment levels using environment virtuals, etc. 
+
+In the spirit of quantum embedding, we will compute the cluster operators $T_{\rm F}$, and $T_{\rm E}$ using different levels of sophistication. More precisely, we propose to determine the fragment cluster operator $T^{\rm F}$ using the standard CC formalism (the high-level theory), involving a full expansion of $\overline{H}$ (see Eq.~\eqref{eq:SimHam}) to yield $\overline{H}_{\rm F}^{\rm high} = \overline{H}$.
+In contrast, the calculation of $T_{\rm E}$ is based on a lower-order perturbative expansion of $\overline{H}$, resulting in $\overline{H}_{\rm E}^{\rm low}$ (vide infra). This lower-order expansion offers various options for gaining a computational advantage, as will be elaborated in Sec.~\ref{sec:h_low}. The MP-CC approach results in the following set of coupled projective equations:
+\begin{align}
+     \langle \Phi_\mu^{\rm F}| \overline{H}_{\rm F}^{\rm high}| \Phi_0 \rangle = {}& 0, \label{Eq:projF} \\
+     \langle \Phi_\mu^{\rm E}| \overline{H}_{\rm E}^{\rm low} | \Phi_0 \rangle = {}& 0. \label{Eq:projEB}
+\end{align}
+We emphasize that both $\overline{H}_{\rm F}^{\rm high}$ and $\overline{H}_{\rm E}^{\rm low}$ in Eqs.~\eqref{Eq:projF} and~\eqref{Eq:projEB} contain the full set of $T$-amplitudes i.e., $\mathbf{t}_\mathrm{F}$ and $\mathbf{t}_\mathrm{E}$. In other words, although Eq.~\eqref{Eq:projF} solves only for ${\bf t}_{\rm F}$, the ${\bf t}_{\rm E}$ amplitudes still enter the equations. Similarly, Eq.~\eqref{Eq:projEB} solves for ${\bf t}_{\rm E}$ in the presence of ${\bf t}_{\rm F}$. 
+Therefore, Eqs.~\eqref{Eq:projF} and \eqref{Eq:projEB} should be solved self-consistently, unless they are uncoupled by the perturbative approximations.
+The total CC energy remains as Eq.~\eqref{Eq: CC_energy}. 
+
+In this work, our goal is to describe the fragment with a higher level method than CCSD. To that end, the following wave function ansatz is chosen to solve the fragment amplitude equation Eq. \ref{Eq:projF}
+
+\begin{equation}
+    |\Psi_F\rangle = e^{T_{\rm F}} = e^{T_{\rm 1,F}+T_{\rm 2,F}+T_{\rm 3,F}} |\Phi_0\rangle,
+\end{equation}
+
+where, $T_{3,F}$ are the triples fragment amplitudes. The environment triples amplitudes are solved perturbatively, similar to the singles and doubles truncated method. Therefore, the CC Lagrangian can be expressed as:
+
+
+\begin{equation}
+\begin{aligned}
+\mathcal{L}({\bf t},\boldsymbol{\lambda}) &=
+%\mathcal{L}() ={}& 
+\langle \Phi_0| \overline{H} | \Phi_0 \rangle 
++ \langle \Phi_0 | \Lambda_{\rm E}^{\rm S, D, T} \overline{H}_{\rm E}^{\rm low} | \Phi_0 \rangle\\
+& + \langle \Phi_0 | \Lambda_{\rm F}^{\rm S, D, T} e^{-T_{\rm F}}W_{\rm F} e^{T_{\rm F}} | \Phi_0 \rangle, \label{Eq:lagrangian}
+\end{aligned}    
+\end{equation}
+
+where, $W_{\rm F} =  e^{-T_{\rm E}} He ^{T_{\rm E}}$ ; $T_{\rm E} = T_{\rm 1,E}+T_{\rm 2,E}+T_{\rm 3,E}$.
+
+The definition of $\overline{H}_{\rm E}^{\rm low}$ is not straightforward when triples amplitudes are involved. We argued in our previous work \cite{} that the perturbation theory used to obtain the environment amplitudes will not generate any $T_3$ amplitudes as the Hamiltonian maximally contains a two-body operator. We can therefore set $T_{3, E} = 0$ in Eq. \ref{Eq:lagrangian}. This, in fact, will be one of the models analyzed here. In the CCSDt method by Adamowicz \textit{et. al} \cite{adamowicz1998state} a similar consideration has been made, where only active space triples were considered to be nonzero within a full CCSDT method. We will therefore refer to this MP-CC model as MP-CCSDt. However, it has been noticed earlier in the context of CCSDt and now also our numerical study suggests that to obtain chemically relevant enegetics, a low-level description of $T_{3, \rm E}$ is essential. While trying to include those amplitudes, we considered that it is necessary to formulate a noniterative theory, as the lowest level of triples construction requires a $\mathcal{O}$($N^7$) compute cost. Therefore, we have first considered that the definition of $W_{\rm F}$ is independent of $T_{\rm 3,E}$, which decouples the environment triples amplitudes from the rest. To write down the equation for $T_{\rm 3,E}$, we first employ a similarity transformation of the Hamiltonian by $e^{T_1}$, and then partition the Hamiltonian in the following manner: 
+
+\begin{equation}
+    \tilde{H} = e^{-T_1} H e^{T_1} = E_{\mathrm {Cl}} + \tilde{F}^{(0)} + \tilde{V}^{(1)},
+\end{equation}
+
+where, $E_{\mathrm {Cl}}$ is the scalar contribution in the above transformation.
+
+
+This has been done in the spirit of the environmental singles-doubles amplitude equations to capture the orbital relaxation and to avoid the artefacts due to the spin-symmetry breaking. Furthermore, as we want to derive a non-iterative energy correction, we exclude the $\tilde{F}_{ov}$ term from the zeroth-order Hamiltonian, and only $\tilde{F}_{oo}$ and $\tilde{F}_{vv}$ terms were considered. The lowest-order environment triples amplitudes are then obtained from the following projection equation:
+
+\begin{equation}
+ \langle \chi_{ijk, E}^{abc} |W + [\tilde{F}, T_3^{(1)}] |\Phi_0\rangle = 0 \label{Eq:T3_ampl},
+\end{equation}
+
+\begin{equation}
+    W = \left[ \tilde{V}, T_2 \right] + \left[ \tilde{V}, T_{\rm 3, F} \right] \label{Eq: constW}
+\end{equation}
+
+In this work, we have furthermore neglected the second commutator term containing the $T_{\rm 3, F}$ amplitudes, assuming its contribution to be smaller than the other commutator term. We must notice that the terms in Eq. \ref{Eq: constW} are second-order perturbative terms. Thus, Eq. \ref{Eq:T3_ampl} is not completely consistent in terms of the perturbation order. Nevertheless, it constitutes the lowest-order contribution to $T_{\rm 3, E}$. 
+
+Now, the contribution of $T_{\rm 3, E}$ to the total energy can be derived as follows. We first notice that the contribution of $T_{\rm 3, E}$ amplitudes to the residues of $T_1$ and $T_2$ amplitudes were not taken into account. Therefore, those terms will contribute to the total energy, and they can be extracted from Eq. \ref{Eq:lagrangian}:
+
+\begin{align}
+    \mathcal{L}_{\rm E} ={}& \langle \Phi_0 | (1 + \Lambda_1 + \Lambda_2) [\tilde{V}, T_{3, E}] | \Phi_0 \rangle \nonumber \\
+    ={}& \langle \Phi_0 | [(\Lambda_2 \tilde{V})_{c}, T_{\rm 3, E}] + [(\Lambda_1 \tilde{V})_{dc}, T_{\rm 3, E}] + [(\Lambda_2 \tilde{F})_{dc}, T_{3, \rm E}]  | \Phi_0 \rangle \nonumber \\
+    ={}& (\tilde{V}^{ek}_{bc} \lambda^{ij}_{ae} - \tilde{V}^{ij}_{am} \lambda^{mk}_{bc} + \tilde{V}^{ij}_{ab} \lambda^k_c + \tilde{F}^i_a \lambda^{jk}_{bc})_E T^{abc}_{ijk, \rm E} \nonumber \\
+    ={}& Y^{ijk}_{abc, \rm E} T^{abc}_{ijk, \rm E} \label{Eq:pert_t}
+\end{align} 
+
+In the above equations, $(\cdots)_c$ stands for the connected terms and $(\cdots)_{dc}$ stands for the disconnected terms.
+
+The energy expression derived in Eq. \ref{Eq:pert_t} has similarities with the method of moment coupled cluster formalism introduced by Piecuch \textit{et. al.} \cite{CCt3_JCTCShen2012}. 
+
+
+We further approximated $\Lambda_1 = T_1^\dagger$ and $\Lambda_2 = T_2^\dagger$ as leading-order contributions to the CC left eigenvectors. The Eq. \ref{Eq:pert_t} is used to obtain the energy contribution due to the $T_{\rm 3, E}$ amplitudes. We will henceforth call this model MP-CCSDT, that is, where all triples amplitudes are represented.    
+
+%\begin{equation}
+%    W_{ijk}^{abc} = \tilde{V}^{bc}_{ek} T^{ae}_{ij} - \tilde{V}^{mc}_{jk} T^{ab}_{im}   
+%\end{equation}
+
+We can furthermore enhance our Lagrangian with this perturbative energy correction term and the amplitude equation Eq. \ref{Eq:T3_ampl} for the environment triples amplitudes, which constitutes the full Lagrangian for the MP-CCSDT theory. 
+
+We will now further elaborate on the solution strategy of Eq. \ref{Eq:pert_t}. In Eq. \ref{Eq:pert_t}, for a fixed set of $T_{3,F}$ amplitudes we aim to find the $T_{3,E}$ amplitudes. Since $\tilde{F}$ is generally a non-diagonal matrix, Eq. \ref{Eq:T3_ampl} presents a system of coupled equations of different $T_3$ amplitudes. Therefore, an iterative approach will be more suitable to solve this system of equations. However, this will incur an iterative $\mathcal{O}(N^7)$ cost of the above equations. In order to reduce the iterative cost, we cast the equation in the following manner:
+
+\begin{align}
+    \langle \chi_{ijk, E}^{abc} |W_{ijk}^{abc} + [\tilde{F}, T_{3}^{LL}] + ([\tilde{F}, T_{3,F}^{HL}] - [\tilde{F}, T_{3,F}^{LL}]) |\Phi_0\rangle ={}& \nonumber \\
+    \langle \chi_{ijk, E}^{abc} |\hat{W}_{ijk}^{abc} + [\tilde{F}, T_{3}^{LL}] |\Phi_0\rangle = 0 \label{Eq:T3_ampl_modified}   
+\end{align}
+
+
+
+where, LL stands for the low-level method and HL stands for the high-level method or the previously obtained $T_{\rm 3,F}$ amplitudes,  $T_3 = T_{\rm 3,F} + T_{\rm 3, E}$ and $T_{3,F}^{LL}$ amplitudes are obtained from the following equations:
+
+\begin{equation}
+ \langle \chi_{ijk}^{abc} |W_{ijk}^{abc} + [\tilde{F}, T_{3}^{LL}] |\Phi_0\rangle = 0 \label{Eq:T3_ampl_LL},
+\end{equation}
+
+Now, Eq. \ref{Eq:T3_ampl_LL} can be solved by transforming $\tilde{F}$ matrix to the semi-canonical basis and Eq. \ref{Eq:T3_ampl_modified} can also be solved in the same semicanonical basis when we satisfy 
+
+\begin{equation}
+    \langle \chi_{ijk, F}^{abc} |W_{ijk}^{abc} + [\tilde{F}, T_{3}^{LL}] |\Phi_0\rangle = 0 \label{Eq:T3_ampl_LL}
+\end{equation}
+
+in the original basis in that equation. This will modify Eq. \ref{Eq:T3_ampl_modified} in the following way
+
+\begin{equation}
+    \langle \chi_{ijk}^{abc} |\hat{W}_{ijk}^{abc} + [\tilde{F}, T_{3}^{LL}] |\Phi_0\rangle = 0, 
+\end{equation}
+
+that is, we don't have any index restrictions now.
+
+
+The above steps help us to obtain the $T_{\rm 3, E}$ amplitudes in a non-iterative fashion. One important aspect of this non-iterative method is that the semi-canonical basis obtained by the diagonalization of the $\tilde{F}$ matrix is biorthogonal basis, as $\tilde{F}$ is not hermitian.  
+
+
+The above method has an iterative $\mathcal{O}(N_{act}^8)$ cost for the fragment solver. We have reduced this cost by making the following approximations: a) the $T_3$ amplitudes are evaluated with a low-order perturbative equation; b) the influence of $T_3$ amplitudes on the $T_1$ and $T_2$ amplitude equations is treated in all orders. This ensures an effective $\mathcal{O}(N_{act}^7)$ scaling for the solver. This approximation has a similarity with the CCSDT-3 approximation by Noga and Bartlett \cite{}. Therefore, we will refer to this approach as UMPCCSDt-3 and UMPCCSDT-3, when $T_{\rm 3,E}$ amplitudes are absent and present, respectively.     
+
+
+%\begin{algorithm}
+%\caption{Template Algorithm using algpseudocode}
+%\begin{algorithmic}[1] % The number tells where line numbering should start
+%\Require Input data description
+%\Ensure Output result description
+%\State Initialize variables
+%\For{each element in data}
+%    \If{condition is true}
+%        \State Do something
+%    \Else
+%        \State Do something else
+%    \EndIf
+%\EndFor
+%\State \Return Final result
+%\end{algorithmic}
+%\end{algorithm}
+
+\section{Implementation}
+
+
+
+
+
+
+
+
+%\begin{itemize}
+%    \item evaluate $[\tilde{V},T_2] \rightarrow W_{3b}$ in the localized basis. $\mathcal{O}(N^7)$
+%    \item Set $W_{3b}^F = 0.0$
+%    \item Evaluate $[F,T_3^{act}] \rightarrow W_{3b}^{E}$ and add to the previous contribution. 
+%    \item Transform $W_{3b}$ to semi-canonical basis. $\mathcal{O}(N^7)$
+%    \item Obtain the $T_3$ amplitudes in semi-canonical basis.
+%    \item Use the energy expression Eq. \ref{Eq:pert_t} to evaluate the perturbative $T_3$ contribution. $\mathcal{O}(N^6)$ 
+%\end{itemize}
+
+
+
+
+
+\section{Results}
+We will analyze various aspects of the newly proposed method with two sets of applications: a) study potential energy curves of $N_2$ and $F_2$ molecules, which will allow us to  
+
+
+
+
+
+\subsection{Potential energy curves:}
+We will first analyze our method and various approximate versions of it by studying potential energy curves of $N_2$ and $F_2$ molecules. More specifically, we will estimate the errors w.r.t the unrestricted CCSDT (UCCSDT) method. For both the potential energy curves, UCCSD error is substantially high, and therefore, these systems will allow us to investigate the role of triples. We have also compared the proposed methods here with the most popular variant of the triples correction, CCSD(T) \cite{} and also an iterative analogue of it, CCSDT-3 \cite{}. 
+Similar to our previous work, we have chosen the AVAS scheme to construct the fragment basis. Within this scheme, we have chosen cc-pVDZ as a minimum basis, and both for $N_2$ and $F_2$ molecules $1s 2s 2p 3s 3p 3d$ orbitals were chosen as active orbitals. We considered cc-pCVTZ as the large basis in our calculations. We have plotted the interaction energies ($E_{mol} - 2*E_{atom}$) at different bond distances. 
+
+We will first analyze the triple bond stretching of N$_2$ molecule. Our results are summarized in Fig. \ref{fig:N2_pes}. We notice that near the equilibrium region, the CCSD(T) method performs very well, that is, almost at par with CCSDT. As we further stretch the bond, CCSD(T) exhibits poor behavior, and attains a non-parallelity error (NPE) of 13 mH. We also observe that near the equilibrium region, there is a discontinuity in the error curve, which stems from the perturbative nature of the CCSD(T). The iterative CCSDT-3 method, where $T_1$ and $T_2$ amplitudes are iteratively updated in the presence of lowest-order $T_3$ amplitudes, removes this discontinuity. However, in the stretched bond regime, the error is as high as that of the CCSD(T) method. Overall, we reduce the NPE to ~10 mH. 
+
+We will now move on to the results of our embedding schemes. First we observe that the UMPCCSDt-3 method, where CCSDT-3 was chosen as a fragment solver, shows a very large error in the spin-recoupling region. This asserts that a perturbative treatment of the fragment $T_3$ amplitudes is not adequate. Next, when we choose CCSDT as a solver, the error in the spin-recoupling region has greatly reduced. More notably NPE has reduced to 5 mH. This is certainly an encouraging feature of the CCSDT solver for the fragment problem. However, as we are plotting the interaction energies, any deviation from that value is chemically relevant. For instance, with the CCSDT solver, we observe a deviation of ~5 mH near the equilibrium region. We attribute this error to the lack of environment triples amplitudes. We observe that, as we include the environmental triples contribution via the UMPCCSDT method, we greatly reduce the total atomization energy error at every bond distance. Even then the performance of our environmental triples scheme is not completely satisfactory, as a change in sign occurs in the error curve and a 3 mH NPE is observed in the interaction energy curve. The remaining error can be attributed to the lack of coupling between the fragment and the environment regions via the $T_{3, E}$ amplitudes and the use of $T^\dagger$ instead of $\Lambda$, which is often claimed to be vital in the studies of PECs \cite{}.   
+
+Next, we will discuss the single bond stretching of the F$_2$ molecule from the plots shown in Fig. \ref{fig:F2_pes}. Many of the observations from the $N_2$ study remain the same, namely, a) the CCSD(T) method performs reasonably well at short bond distances, and it becomes more and more unreliable as we stretch the bond; b) using CCSDT-3 as a solver for our embedding method, we obtain similar NPE as the CCSD(T) method. When CCSDT is used as a solver, NPE reduces substantially to 9 mH. This suggests that the missing dynamical correlation in $F_2$ is even more vital than $N_2$. We can indeed see that, when environmental triples correction is added, the NPE reduces greatly to 4 mH. However, our observation is that the inclusion of $T_{3,E}$ amplitudes cannot fully cure the large deviation between 1.6 and 2.0 $\AA$ bond distances.            
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\textwidth]{triples_comparison_f2.png}
+    \caption{Electronic energy error with respect to UCCSDT along a PEC for F$_2$ in the cc-pCVTZ basis set. AVAS active space is constructed with cc-pVDZ basis set. We set the energy at dissociation as the zero energy for each method.}
+    \label{fig:F2_pes}
+\end{figure}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\textwidth]{triples_comparison_N2.png}
+    \caption{Electronic energy error with respect to UCCSDT along a PEC for N$_2$ in the cc-pCVTZ basis set. AVAS active space is constructed with cc-pVDZ basis set. We set the energy at dissociation as the zero energy for each method.}
+    \label{fig:N2_pes}
+\end{figure}
+
+\subsection{Total atomization energy comparison:}
+
+We will now discuss the performance of our method by evaluating the total atomization energy (TAE) of three triatomic molecules from the W4-11 dataset, where it is known that the improvement with CCSD(T) method is so significantly high that these molecules are often thought of as a multireference system even in their ground states. Besides, we will calculate the total bond dissociation energy (BDE) of a few 3d transition metal hydrides and a 3d transition metal oxide.   
+
+[* discuss where the correlation effect should be attenuated. Where and why do we expect in some cases we obtain an MR character.]
+
+
+
+% BDE Summary table
+\begin{table}[h!]
+\centering
+\caption{Bond Dissociation Energies (BDE) in kJ/mol}
+\begin{tabular}{lcccc}
+\hline
+Method & MnH & CrH & CoH & VO \\
+\hline
+UCCSD        & 152.90 & 192.32 & 233.71 & 530.28 \\
+UCCSD(T)     & 148.27 & 194.30 & 245.52 & 613.93 \\
+UCCSDT       & 148.81 & 201.76 & 245.17 & Not converged \\
+UMPCCSDt     & 148.10 & 197.86 &   & 606.57 \\
+\hline
+\end{tabular}
+\end{table}
+
+% TAE Summary table
+\begin{table}[h!]
+\centering
+\caption{Total Atomization Energies (TAE) in kcal/mol}
+\begin{tabular}{lccc}
+\hline
+Method & FO$_2$ & O$_3$ & NO$_2$ \\
+\hline
+UCCSD              & 102.90 & 111.01 & 195.27 \\
+UCCSD(T)           & 117.43 & 126.95 & 213.34 \\
+UMPCCSDt           & 116.91 & 126.63 & 209.50 \\
+CCSD+(T)/small basis & 113.21 & 122.80 & 208.73 \\
+Estimated full triples correction & -0.12 & -1.34 & -1.08 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+
+
+
+\subsection{Cyclobutadiene: automerization and excited states}
+
+\subsection{Cyclobutadyne: transition state}
+
+\subsection{Trimethylethane: singlet and triplet curve}
+
+\subsection{TMM: singlet and triplet gap}
+
+\subsection{Ozonolysis}
+
+
+\section{Conclusion}
+
+\begin{itemize}
+    \item role of environment triples is important.
+    \item approximate iterative solver 
+\end{itemize}
+
+\bibliographystyle{apsrev4-1}
+\bibliography{coupled_cluster, embedding, misc}
+
+\end{document}
